@@ -1,0 +1,259 @@
+/* =========================================================
+   Case modal — v02 case-study structure inside an 80vw modal
+   (hero · feature rail · chapters · gallery · next project)
+   ========================================================= */
+
+.case-modal {
+  /* v02 case tokens, scoped so they don't touch the grid */
+  --paper: #f4f3f0;
+  --ink: #121212;
+  --ink-soft: #5d5d5a;
+  --line: rgba(18, 18, 18, 0.13);
+  --white: #f4f4f4;
+  --gutter: 2.5em;
+  --ease-wipe: cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* v02 scaling: 16px at a 1440px screen */
+  --size-font: calc(clamp(992px, 100vw, 1920px) / 90);
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: var(--size-font);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+@media screen and (max-width: 991px) {
+  .case-modal { --size-font: calc(clamp(768px, 100vw, 991px) / 52.125); }
+}
+@media screen and (max-width: 767px) {
+  .case-modal { --size-font: calc(clamp(320px, 100vw, 767px) / 24.375); --gutter: 1.25em; }
+}
+
+.case-modal[data-case-modal-status="open"] { visibility: visible; pointer-events: auto; }
+html.is--case-open { overflow: hidden; }
+
+/* local resets (v02 had these globally) */
+.case-modal *, .case-modal *::before, .case-modal *::after { box-sizing: border-box; }
+.case-modal img { display: block; max-width: 100%; }
+.case-modal button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.case-modal :is(p, h1, h2, h3, dl, dd, ol, ul, figure) { margin: 0; }
+.case-modal :is(ol, ul) { list-style: none; padding: 0; }
+.case-modal :focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+.case-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, .55);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+}
+
+.case-modal__panel {
+  position: relative;
+  width: max(80vw, min(100% - 2rem, 720px));   /* ~80vw; near full width on small screens */
+  height: calc(100svh - 1rem);
+  background: var(--paper);
+  overflow: hidden;
+  container-type: inline-size;                 /* type sizes follow the modal, not the window */
+  will-change: transform;
+}
+
+/* Card → hero hand-over: a copy of the clicked card image flies to the hero's spot */
+.case-flyer {
+  position: fixed;
+  z-index: 101;
+  margin: 0;
+  object-fit: cover;
+  pointer-events: none;
+  will-change: left, top, width, height;
+}
+
+/* ---------- Bar ---------- */
+.case__scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  outline: none;
+  scrollbar-width: none;
+}
+.case__scroll::-webkit-scrollbar { display: none; }
+
+.case__bar {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+  display: grid; grid-template-columns: 1fr auto; align-items: center;
+  padding: 1.5em var(--gutter);
+  color: var(--white);
+  pointer-events: none;
+  overflow: hidden;
+  border-bottom: 1px solid transparent;
+  transition: background-color .5s var(--ease-out), color .5s var(--ease-out), border-color .5s var(--ease-out), padding .5s var(--ease-out);
+}
+/* over the hero: white on the darkened image · past the hero: solid paper bar */
+.case-modal.is--past-hero .case__bar {
+  background: var(--paper);
+  color: var(--ink);
+  border-bottom-color: var(--line);
+  padding-top: 1em;
+  padding-bottom: 1em;
+}
+.case__bar > * { pointer-events: auto; }
+.case__brand { font-size: 1.125em; font-weight: 500; letter-spacing: -0.02em; }
+/* outlined racetrack pill, sentence case */
+.case-modal .case__close {
+  justify-self: end; display: inline-flex; align-items: center; gap: 0.6em;
+  font-size: 0.9375em; letter-spacing: -0.005em; line-height: 1;
+  padding: 0.6em 1em 0.6em 1.15em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  transition: background-color .4s var(--ease-out), color .4s var(--ease-out);
+}
+.case-modal .case__close:hover { background: var(--white); color: var(--ink); }
+.case-modal.is--past-hero .case__close:hover { background: var(--ink); color: var(--paper); }
+.case__close svg { transition: transform .6s var(--ease-wipe); }
+.case__close:hover svg { transform: rotate(90deg); }
+.split-line { padding-bottom: 0.04em; }
+
+/* ---------- Hero ---------- */
+/* 80% of the modal's height, so the next section peeks in (v02: 80vh) */
+.cs-hero { position: relative; height: calc((100svh - 1rem) * .8); min-height: 32em; overflow: hidden; color: var(--white); }
+.cs-hero__media { position: absolute; inset: 0; overflow: hidden; }
+.cs-hero__media img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.cs-hero__shade {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.15) 45%, rgba(0,0,0,.25) 100%);
+}
+.cs-hero__content {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: var(--gutter);
+  display: flex; flex-direction: column; gap: 1em;
+}
+.cs-hero__facts dt, .cs-label, .cs-meta dt, .cs-feature__meta, .rail__num {
+  font-size: 0.8125em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.cs-hero__title {
+  font-size: clamp(2.75em, 7.5cqw, 7.5em);   /* ~86px in a 1152px modal (was 11.25cqw ≈ 130px) */
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  max-width: 11em;
+}
+.cs-hero__foot {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2em; align-items: end;
+  margin-top: 1.5em; padding-top: 1.25em; border-top: 1px solid rgba(244,244,244,.3);
+}
+.cs-hero__lead { font-size: 1.375em; letter-spacing: -0.01em; max-width: 24em; }
+.cs-hero__facts { display: flex; gap: 2.5em; }
+.cs-hero__facts dt { opacity: 0.6; margin-bottom: 0.4em; }
+
+/* ---------- Feature rail ---------- */
+.rail {
+  display: grid;
+  grid-template-columns: minmax(14em, 3fr) minmax(0, 9fr);
+  gap: 3em;
+  padding: 4.5em var(--gutter) 4em;
+}
+.rail__aside { position: relative; }
+.rail__nav { position: sticky; top: 7em; padding-left: 1.25em; }
+.rail__track, .rail__indicator { position: absolute; left: 0; top: 0; width: 1px; }
+.rail__track { height: 100%; background: var(--line); }
+.rail__indicator { background: var(--ink); height: 0; will-change: transform, height; }
+.rail__list { display: flex; flex-direction: column; }
+.rail__link {
+  display: flex; align-items: baseline; gap: 0.9em;
+  padding: 0.55em 0;
+  color: var(--ink-soft);
+  transition: color .5s var(--ease-out);
+}
+.rail__num { opacity: 0.6; }
+.rail__name { font-size: 1.125em; letter-spacing: -0.01em; transition: transform .6s var(--ease-wipe); }
+.rail__link:hover, .rail__link.is--active { color: var(--ink); }
+.rail__link.is--active .rail__name { transform: translateX(0.35em); }
+
+.rail__content { display: flex; flex-direction: column; gap: 8em; }
+.rail__chapter { display: flex; flex-direction: column; gap: 2em; scroll-margin-top: 7em; }
+.cs-step { display: flex; flex-direction: column; gap: 2em; }
+.cs-step + .cs-step, .cs-intro + .cs-step { margin-top: 2em; }
+.cs-label { color: var(--ink-soft); padding-bottom: 1em; border-bottom: 1px solid var(--line); }
+.cs-intro { display: flex; flex-direction: column; gap: 0.8em; }
+.cs-intro p { font-size: clamp(1.5em, 2.75cqw, 2.25em); line-height: 1.18; letter-spacing: -0.025em; max-width: 26em; text-wrap: pretty; }
+.cs-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5em; margin-top: 1em; }
+.cs-meta__row { display: grid; grid-template-columns: 8em 1fr; gap: 1em; padding: 0.85em 0; border-bottom: 1px solid var(--line); }
+.cs-meta dt { color: var(--ink-soft); padding-top: 0.2em; }
+.cs-meta dd { line-height: 1.4; }
+
+.cs-figure { aspect-ratio: 16 / 10; }
+.cs-feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2em; }
+.cs-feature__title { font-size: clamp(2em, 4.25cqw, 3.5em); font-weight: 400; line-height: 1; letter-spacing: -0.04em; }
+.cs-feature__meta { color: var(--ink-soft); margin-bottom: 0.75em; }
+.cs-feature__text { font-size: 1.25em; line-height: 1.45; max-width: 30em; }
+
+.cs-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75em; }
+.cs-figure.is--wide { grid-column: span 4; aspect-ratio: 21 / 9; }
+.cs-figure.is--half { grid-column: span 2; aspect-ratio: 4 / 3; }
+.cs-figure.is--quarter { grid-column: span 1; aspect-ratio: 1; }
+
+/* ---------- Next project ---------- */
+/* full-width hairline separates the case study from the next project */
+.cs-next { margin-top: 4em; padding: 2.5em var(--gutter) var(--gutter); border-top: 1px solid var(--line); }
+.cs-next__btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "title media";
+  gap: 1em 2em;
+  align-items: end;
+}
+.cs-next__title { grid-area: title; font-size: clamp(2.5em, 7.5cqw, 7em); line-height: 0.92; letter-spacing: -0.05em; }
+.cs-next__title em { font-style: normal; color: var(--ink-soft); }
+.cs-next__media { grid-area: media; width: 16em; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0.25em; }
+.cs-next__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 1s var(--ease-wipe); }
+.cs-next__btn:hover .cs-next__media img { transform: scale(1); }
+
+/* Layout breakpoints follow the modal's width (container), not the window */
+@container (max-width: 900px) {
+  .rail { grid-template-columns: minmax(11em, 3fr) minmax(0, 8fr); gap: 2em; }
+  .cs-feature { grid-template-columns: 1fr; }
+  .cs-meta { grid-template-columns: 1fr; }
+}
+@container (max-width: 700px) {
+  .cs-hero__foot { grid-template-columns: 1fr; }
+  .cs-hero__facts { gap: 1.5em; flex-wrap: wrap; }
+  /* rail becomes a sticky horizontal strip */
+  .rail { grid-template-columns: minmax(0, 1fr); padding-top: 0; gap: 2.5em; }
+  .rail__aside { position: sticky; top: 0; z-index: 3; margin: 0 calc(var(--gutter) * -1); background: var(--paper); padding-top: 4em; }
+  .rail__nav { position: relative; top: auto; padding: 0; border-bottom: 1px solid var(--line); }
+  .rail__track { display: none; }
+  .rail__indicator { top: auto; bottom: -1px; height: 1px; }
+  .rail__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 var(--gutter); gap: 1.5em; }
+  .rail__list::-webkit-scrollbar { display: none; }
+  .rail__link { white-space: nowrap; padding: 0.9em 0; }
+  .rail__link.is--active .rail__name { transform: none; }
+  .rail__content { gap: 5em; }
+  .cs-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cs-figure.is--wide { grid-column: span 2; aspect-ratio: 4 / 3; }
+  .cs-figure.is--half { grid-column: span 2; }
+  .cs-next__btn { grid-template-columns: 1fr; grid-template-areas: "title" "media"; }
+  .cs-next__media { width: 100%; }
+}
+
+/* ---------- Image reveal — opens from the centre (v02, without the corner arrows) ---------- */
+.reveal { --inset: 50; position: relative; }
+.reveal__clip {
+  position: absolute; inset: 0; overflow: hidden; background: #d9d8d4;
+  clip-path: inset(calc(var(--inset) * 1%) calc(var(--inset) * 1%) calc(var(--inset) * 1%) calc(var(--inset) * 1%));
+}
+.reveal__clip img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-modal *, .case-modal *::before, .case-modal *::after { transition-duration: 0.01ms !important; }
+}

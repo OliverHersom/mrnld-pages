@@ -1,0 +1,18 @@
+/* Switzer Variable — Jérémie Hornus / Indian Type Foundry (fontshare.com/fonts/switzer)
+   Shared by every version of the site. One family name, full weight axis 100–900. */
+
+@font-face {
+  font-family: "Switzer";
+  src: url("switzer/Switzer-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Switzer";
+  src: url("switzer/Switzer-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
