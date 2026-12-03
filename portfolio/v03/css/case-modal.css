@@ -64,6 +64,20 @@ html.is--case-open { overflow: hidden; }
   container-type: inline-size;                 /* type sizes follow the modal, not the window */
   will-change: transform;
 }
+/* phones: the case study fills the whole screen, no gap at the top or sides */
+@media screen and (max-width: 767px) {
+  .case-modal__panel { width: 100%; height: 100svh; }
+  .case-modal .cs-hero { height: calc(100svh * .8); }
+}
+
+/* Role, Studio, Year: in the hero on desktop, in the list below on phones */
+.case-modal .cs-meta__row--hero { display: none; }
+@media screen and (max-width: 767px) {
+  .case-modal .cs-meta__row--hero { display: grid; }
+  .case-modal .cs-hero__facts { display: none; }
+  /* tighter title → line → subline on phones (desktop: 2.5em above the line, 1.25em below) */
+  .case-modal .cs-hero__foot { margin-top: 0; padding-top: .75em; }
+}
 
 /* Card → hero hand-over: a copy of the clicked card image flies to the hero's spot */
 .case-flyer {
@@ -111,7 +125,8 @@ html.is--case-open { overflow: hidden; }
   justify-self: end; display: inline-flex; align-items: center; gap: 0.6em;
   font-size: 0.9375em; letter-spacing: -0.005em; line-height: 1;
   padding: 0.6em 1em 0.6em 1.15em;
-  border: 1px solid currentColor;
+  border: 1px solid currentColor;                                            /* fallback */
+  border-color: color-mix(in srgb, currentColor 50%, transparent);           /* outline at 50% of the text colour, light or dark */
   border-radius: 999px;
   transition: background-color .4s var(--ease-out), color .4s var(--ease-out);
 }
@@ -234,9 +249,14 @@ html.is--case-open { overflow: hidden; }
   .rail__nav { position: relative; top: auto; padding: 0; border-bottom: 1px solid var(--line); }
   .rail__track { display: none; }
   .rail__indicator { top: auto; bottom: -1px; height: 1px; }
-  .rail__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 var(--gutter); gap: 1.5em; }
+  /* .case-modal prefix: the list reset (.case-modal :is(ol, ul)) would otherwise wipe the side padding */
+  .case-modal .rail__list { flex-direction: row; overflow-x: auto; scrollbar-width: none; padding: 0 var(--gutter); gap: 1.75em; }
   .rail__list::-webkit-scrollbar { display: none; }
-  .rail__link { white-space: nowrap; padding: 0.9em 0; }
+  /* .case-modal prefix: the button reset (.case-modal button) would otherwise zero the padding */
+  .case-modal .rail__link { white-space: nowrap; padding: 1em 0; gap: 0.45em; }
+  .case-modal .rail__aside { padding-top: 4.25em; }   /* = height of the top bar, so the strip starts below it */
+  .rail__num { font-size: 0.75em; }
+  .rail__name { font-size: 1em; }
   .rail__link.is--active .rail__name { transform: none; }
   .rail__content { gap: 5em; }
   .cs-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -46,8 +46,12 @@ document.addEventListener("DOMContentLoaded", () => {
     document.fonts.ready.then(() => {
       const name = headline.querySelector("[data-name]");
       const endWeight = name ? getComputedStyle(name).fontWeight : null;   // same as the surrounding text
-      if (name) gsap.set(name, { fontWeight: 800, skewX: -10 });         // split with the wide start state
+      // Split with the FINAL (regular) name, so the lines match the layout the text falls back to
+      // when the split is reverted. Splitting with the wider bold name broke the lines differently,
+      // and the text jumped to a new line break at the end of the animation.
       const split = SplitText.create(headline, { type: "lines", mask: "lines", linesClass: "split-line" });
+      // the bold start state may be a little wider than its line: let it overhang sideways, clip only top/bottom
+      headline.querySelectorAll(".split-line").forEach((l) => { if (l.parentElement !== headline) l.parentElement.style.overflow = "visible clip"; });
       gsap.set(headline, { autoAlpha: 1 });
 
       const tl = gsap.timeline({

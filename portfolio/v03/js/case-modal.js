@@ -34,9 +34,9 @@
     const meta = [
       ["Client", p.client2 || p.client],
       p.client2 ? ["Brand", p.client] : null,
-      ["Role", p.role],
-      ["Studio", p.studio],
-      ["Year", p.year],
+      ["Role", p.role, true],       // true: also in the hero; CSS shows it in one place only
+      ["Studio", p.studio, true],
+      ["Year", p.year, true],
       ["Scope", p.scope.join(", ")],
       p.awards.length ? ["Recognition", p.awards.join(" · ")] : null
     ].filter(Boolean);
@@ -94,7 +94,7 @@
             <p class="cs-label" data-split>Challenge</p>
             ${paras(story.challenge)}
             <dl class="cs-meta">
-              ${meta.map(([k, v]) => `<div class="cs-meta__row"><dt data-split>${k}</dt><dd data-split>${esc(v)}</dd></div>`).join("")}
+              ${meta.map(([k, v, inHero]) => `<div class="cs-meta__row${inHero ? " cs-meta__row--hero" : ""}"><dt data-split>${k}</dt><dd data-split>${esc(v)}</dd></div>`).join("")}
             </dl>
           </article>
           <article class="rail__chapter" data-rail-chapter="solution">
