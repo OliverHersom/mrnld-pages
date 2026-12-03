@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Markus Arnold</title>
+  <meta name="description" content="Markus Arnold — industrial designer for fitness, audio, home appliances and consumer electronics.">
+  <link rel="preload" href="fonts/general-sans/GeneralSans-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="fonts/general-sans.css">
+  <link rel="stylesheet" href="css/text-underline.css">
+  <link rel="stylesheet" href="css/page.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/card-transition.css">
+  <script src="js/card-transition.js"></script>
+</head>
+<body>
+
+<!-- Card transition cover (css/card-transition.css, js/card-transition.js): shown while the page changes -->
+<div data-anm-card-transition>
+  <div class="crdtr_cover" data-anm-crdtr-cover aria-hidden="true"><p class="crdtr_mark">Markus Arnold</p></div>
+</div>
+
+<!-- Top navigation (css/nav.css) -->
+<header class="snav">
+  <a class="snav__name" data-anm-text-underline href="index.html">Markus Arnold</a>
+  <nav aria-label="Main">
+    <ul class="snav__links">
+      <li><a data-anm-text-underline href="index.html">Work</a></li>
+      <li><a data-anm-text-underline href="about.html" aria-current="page">About</a></li>
+      <li><a data-anm-text-underline href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main class="pg">
+  <section class="ab-hero">
+    <h1 class="ab-statement" data-split-in>
+      <em class="ab-name" data-name>Markus Arnold</em> is an industrial designer for fitness, audio and consumer electronics. Previously <span class="nowrap">@ Huawei R&amp;D.</span>
+      <a class="ab-link" data-anm-text-underline href="index.html"><svg class="ab-link__arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5l7-7M3.5 2.5h6v6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>See the work</a>
+    </h1>
+
+    <div class="ab-bio" data-in>
+      <p>With ten years in industrial design, I have worked with brands like EGYM, Sennheiser, Tchibo and Huawei — from research and ideation to CMF and serial development.</p>
+      <p>My work has been recognised with the iF Gold Award and the Red Dot Design Award.</p>
+      <p>Before Huawei’s Advanced Industrial Design team I worked at Phoenix Design and Designaffairs (now Accenture Song), from pitch and research to CMF and implementation.</p>
+    </div>
+
+    <figure class="ab-portrait reveal" data-reveal><div class="reveal__clip"><img src="images/portrait.jpg" alt="Markus Arnold sitting on a black chair in a grey studio" width="736" height="920"></div></figure>
+  </section>
+
+  <!-- Experience in numbers: one row that turns over every 3 s (js/logo-row.js).
+       The pool holds all nine figures; 4 cells show at a time (2 × 2 on phones). -->
+  <section class="ls_wrap" aria-label="Experience" data-anm-logo-shuffle
+    data-anm-logo-shuffle-direction="up"
+    data-anm-logo-shuffle-duration="0.7"
+    data-anm-logo-shuffle-blur="0"
+    data-anm-logo-shuffle-stagger="0.06"
+    data-anm-logo-shuffle-interval="3">
+    <div class="ls_wall" data-anm-logo-shuffle="wall" aria-hidden="true">
+      <div class="ls_cell" data-anm-logo-shuffle="cell"></div>
+      <div class="ls_cell" data-anm-logo-shuffle="cell"></div>
+      <div class="ls_cell ls_cell--desk" data-anm-logo-shuffle="cell"></div>
+      <div class="ls_cell ls_cell--desk" data-anm-logo-shuffle="cell"></div>
+    </div>
+
+    <ul class="ls_pool" data-anm-logo-shuffle="pool">
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">+15 years</span> <span class="ls_desc">industry experience</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">+9 years</span> <span class="ls_desc">agency experience</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">6 years</span> <span class="ls_desc">corporate experience</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">+40 projects</span> <span class="ls_desc">professional experience</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">+8 years</span> <span class="ls_desc">creative lead</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">8 people</span> <span class="ls_desc">largest project team managed</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">9</span> <span class="ls_desc">design awards</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">250k</span> <span class="ls_desc">largest single budget responsibility</span></li>
+      <li class="ls_logo" data-anm-logo-shuffle="logo"><span class="ls_num">500k</span> <span class="ls_desc">biggest annual budget responsibility</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="ft">
+
+  <div class="ft__cols">
+    <!-- TODO: real e-mail (mailto:…) and LinkedIn URL, plus privacy/imprint pages -->
+    <div class="ft__col"><p class="ft__label">Contact</p><ul><li><a data-anm-text-underline href="#">E-mail</a></li><li><a data-anm-text-underline href="#">LinkedIn</a></li></ul></div>
+    <div class="ft__col"><p class="ft__label">Selected work</p><ul><li><a data-anm-text-underline href="index.html">EGYM Smart Strength</a></li><li><a data-anm-text-underline href="index.html">Sennheiser Urbanite</a></li><li><a data-anm-text-underline href="index.html">Qbo You-rista</a></li><li><a data-anm-text-underline href="index.html">Huawei R&amp;D</a></li></ul></div>
+    <div class="ft__col"><p class="ft__label">Pages</p><ul><li><a data-anm-text-underline href="index.html">Work</a></li><li><a data-anm-text-underline href="about.html" aria-current="page">About</a></li><li><a data-anm-text-underline href="contact.html">Contact</a></li></ul></div>
+    <div class="ft__col"><p class="ft__label">Infos</p><ul><li><a data-anm-text-underline href="#">Privacy</a></li><li><a data-anm-text-underline href="#">Imprint</a></li><li>Font: General Sans</li><li>© 2026 Markus Arnold</li></ul></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="js/page.js"></script>
+<script src="js/logo-row.js"></script>
+</body>
+</html>

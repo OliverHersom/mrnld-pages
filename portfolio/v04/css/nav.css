@@ -1,0 +1,35 @@
+/* =========================================================
+   Top navigation (v04) — replaces the bottom "Menu" pill.
+   Left: the name (home). Middle: Work, About, Contact.
+   Sits on top of the page and scrolls away with it.
+   Light text on the home slider (.snav--light), dark text on the text pages.
+   ========================================================= */
+.snav {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1.5rem var(--gutter, 42px);
+  font-family: var(--font, "General Sans", "Helvetica Neue", Arial, sans-serif);
+  font-size: .9375rem;
+  line-height: 1;
+  letter-spacing: -.01em;
+  color: var(--ink, #161616);
+}
+.snav--light { color: #fff; }
+
+.snav a { color: inherit; text-decoration: none; }
+.snav__name { justify-self: start; font-weight: 600; font-size: 1rem; letter-spacing: -.03em; }   /* 16px on every screen */
+.snav__links { display: flex; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.snav__links a { opacity: .7; transition: opacity .35s ease; }
+.snav__links a:hover,
+.snav__links a[aria-current="page"] { opacity: 1; }
+/* hover line + the current page's line: text-underline.css */
+.snav a:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+
+@media (max-width: 700px) {
+  .snav { grid-template-columns: auto 1fr; padding: 1.25rem 20px; font-size: .875rem; }
+  .snav__links { justify-self: end; gap: 1.1rem; }
+}

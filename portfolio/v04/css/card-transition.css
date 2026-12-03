@@ -1,0 +1,159 @@
+/* =========================================================
+   Card Transition (Annnimate) — page changes in v04 (Work ⇄ About ⇄ Contact).
+   The page shrinks into a card on a dark stage and a sheet rises inside it; the next
+   page then rises inside the card and the card grows back to full screen.
+   Built on View Transitions; browsers without them navigate normally.
+   Taken from the resource as is, minus its demo page styles (.crdtr_site, .crdtr_page,
+   .crdtr_bar…) and with the site name in the middle of the card instead of the demo logo.
+   ========================================================= */
+
+/* The ::view-transition pseudo-elements inherit from html, not from the component root, so the transition tokens live on :root. */
+:root {
+  --crdtr-cover: #1c1c1c;
+  --crdtr-duration: 0.7s;
+  --crdtr-ease: cubic-bezier(0.7, 0, 0.16, 1);
+}
+
+.crdtr_cover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;            /* above the case modal (100) as well */
+  display: none;
+  background-color: var(--crdtr-cover);
+  pointer-events: none;
+  view-transition-name: crdtr-cover;
+}
+
+/* Between the cover and the reveal the cover is a live element; data-anm-crdtr-covered holds it up. data-anm-crdtr-running scopes every view-transition rule to this component's page changes. */
+:root[data-anm-crdtr-covered] .crdtr_cover {
+  display: block;
+}
+
+:root[data-anm-crdtr-running]::view-transition-old(root),
+:root[data-anm-crdtr-running]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+/* @style: everything below is this transition's motion. Two phases, each a view-transition type: crdtr-cover (the page shrinks into a card and a sheet rises inside it) and crdtr-reveal (the next page rises inside the card, then the card grows to full); each plays to its end. Keep every rule scoped to :root[data-anm-crdtr-running]. */
+:root {
+  --crdtr-scale: 0.75;
+  --crdtr-mark: #8a8a8a;
+}
+
+/* The live cover is the stage with the card sheet on it, so the held state matches the cover's last frame. */
+.crdtr_cover {
+  background-color: #2e2e2e;
+}
+
+.crdtr_cover::before {
+  content: "";
+  position: absolute;
+  inset: calc((1 - var(--crdtr-scale)) * 50%);
+  background-color: var(--crdtr-cover);
+}
+
+/* v04: the name in the middle of the card (instead of the demo's logo): it rises with the sheet and the next page slides up over it. */
+.crdtr_mark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--crdtr-mark);
+  font-family: var(--font, "General Sans", "Helvetica Neue", Arial, sans-serif);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:root[data-anm-crdtr-running]::view-transition {
+  background-color: #2e2e2e;
+}
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-cover)::view-transition-new(root),
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-reveal)::view-transition-old(root) {
+  display: none;
+}
+
+:root[data-anm-crdtr-running]::view-transition-group(root) {
+  z-index: 1;
+}
+
+:root[data-anm-crdtr-running]::view-transition-group(crdtr-cover) {
+  animation: none;
+  z-index: 0;
+}
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-cover)::view-transition-group(crdtr-cover) {
+  z-index: 2;
+}
+
+/* The sheet is drawn at the card's final size; it scales with the shrinking page so its bottom edge always sits on the page's. Every cover animation lasts 1.2 durations and ends on the same frame, with the timing in the keyframes: when an animation on the sheet ended while its clip-path kept running, Chrome drew the clip from its start for one frame and the old page showed through. */
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-cover)::view-transition-old(root) {
+  animation: crdtr-shrink calc(var(--crdtr-duration) * 1.2) linear both;
+}
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-cover)::view-transition-new(crdtr-cover) {
+  animation:
+    crdtr-sheet calc(var(--crdtr-duration) * 1.2) linear both,
+    crdtr-follow calc(var(--crdtr-duration) * 1.2) linear both;
+}
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-reveal)::view-transition-new(root) {
+  animation: crdtr-open calc(var(--crdtr-duration) * 1.4) var(--crdtr-ease) both;
+}
+
+:root[data-anm-crdtr-running]:active-view-transition-type(crdtr-reveal)::view-transition-old(crdtr-cover) {
+  animation: none;
+}
+
+/* The page shrinks over the first duration (to 83.333%); the sheet rises over the last 0.7 (from 41.667%). The curve is --crdtr-ease written out: a keyframe's animation-timing-function drops var() and falls back to linear. */
+@keyframes crdtr-shrink {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
+  }
+  83.333%,
+  100% {
+    transform: scale(var(--crdtr-scale));
+  }
+}
+
+@keyframes crdtr-follow {
+  0% {
+    transform: scale(calc(1 / var(--crdtr-scale)));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
+  }
+  83.333%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes crdtr-sheet {
+  0%,
+  41.667% {
+    clip-path: inset(calc((1 + var(--crdtr-scale)) * 50%) calc((1 - var(--crdtr-scale)) * 50%) calc((1 - var(--crdtr-scale)) * 50%));
+    animation-timing-function: cubic-bezier(0.7, 0, 0.16, 1);
+  }
+  100% {
+    clip-path: inset(calc((1 - var(--crdtr-scale)) * 50%));
+  }
+}
+
+@keyframes crdtr-open {
+  0% {
+    transform: scale(var(--crdtr-scale));
+    clip-path: inset(100% 0 0 0);
+  }
+  55% {
+    transform: scale(var(--crdtr-scale));
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}

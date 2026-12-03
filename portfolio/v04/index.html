@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markus Arnold — Industrial Design</title>
+  <meta name="description" content="Industrial design portfolio — EGYM, Sennheiser, Qbo, Huawei.">
+  <link rel="preload" href="fonts/general-sans/GeneralSans-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="fonts/general-sans.css">
+  <link rel="stylesheet" href="css/text-underline.css">
+  <link rel="stylesheet" href="css/layered-slider.css">
+  <link rel="stylesheet" href="css/case-modal.css">
+  <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/card-transition.css">
+  <script src="js/card-transition.js"></script>
+  <script>
+    /* The "Markus [image] Arnold" intro plays only on the first direct visit in a browser session.
+       Coming from another page of the site (menu, footer, back link) or returning/reloading later
+       in the same session goes straight to the slider. Decided here, before anything is painted. */
+    (function () {
+      var fromSite = false, seen = false;
+      try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      try { seen = sessionStorage.getItem('ma-intro-seen') === '1'; } catch (e) {}
+      if (fromSite || seen) document.documentElement.classList.add('no-intro');
+      else { try { sessionStorage.setItem('ma-intro-seen', '1'); } catch (e) {} }
+    })();
+  </script>
+  <style>
+    .no-intro .ma-loader { display: none; }
+    :root {
+      --bg: #fff;
+      --ink: #201d1d;
+      --ink-soft: #5d5d5d;
+      --line: 207, 207, 207;      /* #CFCFCF — Figma grid lines */
+      --line-o: 0;                /* animated in by the intro */
+      /* Figma frame 1440 wide: cell 566px, card 368px, label 15px */
+      --cell: max(39.3056vw, 17rem);
+      --card: calc(var(--cell) * .6505);
+      --label: clamp(12px, 1.0417vw, 18px);
+      --font: "General Sans", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      font-weight: 400;
+      font-synthesis: none;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       Intro — Willem loading animation, "Markus [ ] Arnold"
+       ========================================================= */
+    .ma-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: var(--bg);
+      color: #161616;              /* Figma */
+      visibility: hidden;          /* shown by the timeline once assets are ready */
+    }
+
+    .ma-loader__h1 {
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      font-size: clamp(2.5rem, 11.667vw, 15rem);   /* Figma: 168px at 1440 */
+      font-weight: 400;                             /* Figma: Regular */
+      line-height: .75;
+      letter-spacing: -.03em;                       /* Figma: -5.04px */
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .ma-loader__word {
+      display: flex;
+      overflow: hidden;
+      padding-bottom: .04em;       /* keep descender-less glyphs from clipping */
+    }
+    .ma-loader__word.is--start { justify-content: flex-end; }
+    .ma-loader__word.is--end   { justify-content: flex-start; }
+
+    .ma-loader__letter { display: block; position: relative; }
+
+    .ma-loader__box {
+      display: flex;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+      width: 0;
+      position: relative;
+    }
+
+    .ma-loader__box-inner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 1.1em;
+      height: 1.04em;                               /* Figma: image 185×175 on 168px type */
+      position: relative;
+      top: -.13em;                                  /* optical centre: middle of the capitals, not of the line box */
+    }
+
+    .ma-loader__image {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 0%;
+      height: 100%;
+      position: absolute;
+      overflow: hidden;
+    }
+
+    .ma-loader__image-wrap {
+      width: 100%;
+      min-width: 1.1em;
+      height: 100%;
+      position: absolute;
+    }
+
+    .ma-loader__img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+    .ma-loader__img.is--1 { z-index: 3; }
+    .ma-loader__img.is--2 { z-index: 2; }
+    .ma-loader__img.is--3 { z-index: 1; }
+
+  </style>
+</head>
+<body>
+
+<!-- Card transition cover (css/card-transition.css, js/card-transition.js): shown while the page changes -->
+<div data-anm-card-transition>
+  <div class="crdtr_cover" data-anm-crdtr-cover aria-hidden="true"><p class="crdtr_mark">Markus Arnold</p></div>
+</div>
+
+<!-- Top navigation (css/nav.css) -->
+<header class="snav snav--light">
+  <a class="snav__name" data-anm-text-underline href="index.html" aria-current="page">Markus Arnold</a>
+  <nav aria-label="Main">
+    <ul class="snav__links">
+      <li><a data-anm-text-underline href="index.html" aria-current="page">Work</a></li>
+      <li><a data-anm-text-underline href="about.html">About</a></li>
+      <li><a data-anm-text-underline href="contact.html">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- ===== Intro: Willem loading animation → grows into the first slide ===== -->
+<div class="ma-loader" data-ma-loader aria-hidden="true">
+  <div class="ma-loader__h1">
+    <div class="ma-loader__word is--start">
+      <span class="ma-loader__letter">M</span><span class="ma-loader__letter">a</span><span class="ma-loader__letter">r</span><span class="ma-loader__letter">k</span><span class="ma-loader__letter">u</span><span class="ma-loader__letter">s</span>
+    </div>
+    <div class="ma-loader__box">
+      <div class="ma-loader__box-inner">
+        <div class="ma-loader__image">
+          <div class="ma-loader__image-wrap">
+            <img class="ma-loader__img is--extra is--1" src="images/grid/egym-press.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--extra is--2" src="images/grid/urbanite-lifestyle.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--extra is--3" src="images/grid/qbo-machines.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--final" src="images/grid/huawei-matepad.jpg" loading="eager" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ma-loader__word is--end">
+      <span class="ma-loader__letter">A</span><span class="ma-loader__letter">r</span><span class="ma-loader__letter">n</span><span class="ma-loader__letter">o</span><span class="ma-loader__letter">l</span><span class="ma-loader__letter">d</span>
+    </div>
+  </div>
+</div>
+
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Markus Arnold — Industrial Design</h1>
+
+<!-- ===== Project slider — Osmo "Layered Image Slider", full screen (css/layered-slider.css, js/layered-slider.js)
+     One slide per case study; data-project links the title to its entry in js/projects.js.
+     Slide 1 uses the same image the intro ends on, so the intro hands over without a cut.
+     The active title (or the image card) opens the case study; the others jump to their slide. ===== -->
+<section data-layered-slider-init data-layered-slider-autoplay="5" data-layered-slider-wait class="layered-slider" aria-label="Selected work">
+  <div class="layered-slider__container">
+    <div class="layered-slider__bg-collection">
+      <div class="layered-slider__bg-list">
+        <div data-layered-slider-bg class="layered-slider__bg-item"><img src="images/grid/huawei-matepad.jpg" alt="Huawei tablet with glowing rear light" class="layered-slider__bg-img"></div>
+        <div data-layered-slider-bg class="layered-slider__bg-item"><img src="../assets/img/egym/03-hero-press.jpg" alt="Athlete training on an EGYM smart strength machine" class="layered-slider__bg-img"></div>
+        <div data-layered-slider-bg class="layered-slider__bg-item"><img src="../assets/img/urbanite/01-lifestyle-wide.jpg" alt="Woman wearing Sennheiser Urbanite headphones" class="layered-slider__bg-img"></div>
+        <div data-layered-slider-bg class="layered-slider__bg-item"><img src="../assets/img/qbo/04-machine-b.jpg" alt="Qbo machines in black, grey and red" class="layered-slider__bg-img"></div>
+      </div>
+    </div>
+    <div class="layered-slider__bg-dark"></div>
+    <div class="layered-slider__text-collection">
+      <div class="layered-slider__text-list">
+        <div data-layered-slider-title data-project="huawei" class="layered-slider__text-item">
+          <a href="#" class="layered-slider__text-title">Huawei R&amp;D</a>
+          <span class="layered-slider__open" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 5 19 5 19 15" fill="none" stroke="currentColor" stroke-miterlimit="10"/><line x1="19" y1="5" x2="6" y2="18" fill="none" stroke="currentColor" stroke-miterlimit="10"/></svg></span>
+        </div>
+        <div data-layered-slider-title data-project="egym" class="layered-slider__text-item">
+          <a href="#" class="layered-slider__text-title">EGYM Smart Strength</a>
+          <span class="layered-slider__open" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 5 19 5 19 15" fill="none" stroke="currentColor" stroke-miterlimit="10"/><line x1="19" y1="5" x2="6" y2="18" fill="none" stroke="currentColor" stroke-miterlimit="10"/></svg></span>
+        </div>
+        <div data-layered-slider-title data-project="urbanite" class="layered-slider__text-item">
+          <a href="#" class="layered-slider__text-title">Sennheiser Urbanite</a>
+          <span class="layered-slider__open" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 5 19 5 19 15" fill="none" stroke="currentColor" stroke-miterlimit="10"/><line x1="19" y1="5" x2="6" y2="18" fill="none" stroke="currentColor" stroke-miterlimit="10"/></svg></span>
+        </div>
+        <div data-layered-slider-title data-project="qbo" class="layered-slider__text-item">
+          <a href="#" class="layered-slider__text-title">Qbo You-rista</a>
+          <span class="layered-slider__open" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 5 19 5 19 15" fill="none" stroke="currentColor" stroke-miterlimit="10"/><line x1="19" y1="5" x2="6" y2="18" fill="none" stroke="currentColor" stroke-miterlimit="10"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div data-layered-slider-mask class="layered-slider__mask-collection">
+      <div class="layered-slider__mask-list">
+        <div data-layered-slider-mask-item class="layered-slider__mask-item"><img src="../assets/img/huawei/08-matebook-edit.jpg" draggable="false" alt="" class="layered-slider__mask-img"></div>
+        <div data-layered-slider-mask-item class="layered-slider__mask-item"><img src="../assets/img/egym/08-rfid-login.jpg" draggable="false" alt="" class="layered-slider__mask-img"></div>
+        <div data-layered-slider-mask-item class="layered-slider__mask-item"><img src="../assets/img/urbanite/07-remote.jpg" draggable="false" alt="" class="layered-slider__mask-img"></div>
+        <div data-layered-slider-mask-item class="layered-slider__mask-item"><img src="../assets/img/qbo/01-shop.jpg" draggable="false" alt="" class="layered-slider__mask-img"></div>
+      </div>
+    </div>
+    <div class="layered-slider__overlay">
+      <div class="layered-slider__overlay-btm">
+        <div class="layered-slider__counter">
+          <span data-layered-slider-current class="layered-slider__span">01</span>
+          <div class="layered-slider__progress">
+            <div data-layered-slider-fill class="layered-slider__progress-inner"></div>
+          </div>
+          <span data-layered-slider-total class="layered-slider__span">04</span>
+        </div>
+        <div class="layered-slider__nav">
+          <button data-layered-slider-prev class="layered-slider__nav-button" aria-label="Previous project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="100%" class="layered-slider__nav-icon">
+              <path d="M15 6l-6 6 6 6"></path>
+            </svg>
+          </button>
+          <button data-layered-slider-next class="layered-slider__nav-button" aria-label="Next project">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" width="100%" class="layered-slider__nav-icon">
+              <path d="M9 6l6 6-6 6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Case modal — v02 case-study structure (hero, feature rail, chapters, next project) in a modal ===== -->
+<div class="case-modal" data-case-modal="" data-case-modal-status="closed" aria-hidden="true">
+  <article class="case-modal__panel" role="dialog" aria-modal="true" aria-labelledby="case-title">
+    <div class="case__bar">
+      <span class="case__brand">Markus Arnold</span>
+    </div>
+    <!-- close: round black button, bottom centre of the screen -->
+    <button type="button" class="case__close" data-case-modal-close="" aria-label="Close case study">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="5" x2="5" y2="19" fill="none" stroke="currentColor" stroke-miterlimit="10"/><line x1="5" y1="5" x2="19" y2="19" fill="none" stroke="currentColor" stroke-miterlimit="10"/></svg>
+    </button>
+    <div class="case__scroll" data-case-scroll tabindex="-1">
+      <div class="case__content" data-case-content></div>
+    </div>
+  </article>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="js/projects.js"></script>
+<script src="js/layered-slider.js"></script>
+<script>
+/* =========================================================
+   Intro — Willem loading animation (Osmo), adapted for the slider:
+   "Markus" slides left, "Arnold" slides right, the image box grows
+   to fill the screen and becomes the first slide's background.
+   ========================================================= */
+function initIntro(slider) {
+  const root = document.querySelector('[data-layered-slider-init]');
+  const loader = document.querySelector('[data-ma-loader]');
+  const letters = loader.querySelectorAll('.ma-loader__letter');
+  const heading = loader.querySelector('.ma-loader__h1');
+  const box = loader.querySelector('.ma-loader__box');
+  const boxInner = loader.querySelector('.ma-loader__box-inner');
+  const growingImage = loader.querySelector('.ma-loader__image');
+  const start = loader.querySelector('.ma-loader__word.is--start');
+  const end = loader.querySelector('.ma-loader__word.is--end');
+  const extras = loader.querySelectorAll('.ma-loader__img.is--extra');
+
+  // slider UI that comes in once the picture is in place
+  const titles = root.querySelectorAll('.layered-slider__text-title');
+  const card = root.querySelector('[data-layered-slider-mask]');
+  const overlay = root.querySelector('.layered-slider__overlay');
+  const shade = root.querySelector('.layered-slider__bg-dark');
+  const nav = document.querySelector('.snav');   // the top navigation fades in with the slider UI
+
+  const finish = () => {
+    loader.remove();
+    gsap.set([titles, card, overlay, shade, nav], {clearProps: 'opacity,transform,yPercent'});
+    slider.start();
+    window.dispatchEvent(new Event('intro:done'));
+  };
+
+  const skip = document.documentElement.classList.contains('no-intro');
+  if (skip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    if (skip) {   // a short, quiet fade instead of the full intro
+      // clearProps: no inline transform left behind, so the hover can still lift the title
+      gsap.from([overlay, card, nav], {opacity: 0, duration: 0.6, ease: 'power2.out', clearProps: 'opacity'});
+      gsap.from(titles, {opacity: 0, yPercent: 20, duration: 0.8, ease: 'expo.out', clearProps: 'transform,opacity'});
+    }
+    return;
+  }
+
+  gsap.set([overlay, shade, nav], {opacity: 0});
+  gsap.set(card, {opacity: 0, yPercent: 15});
+  gsap.set(titles, {yPercent: 110, opacity: 0});
+
+  const tl = gsap.timeline({
+    defaults: {ease: 'expo.inOut'},
+    onStart: () => { loader.style.visibility = 'visible'; },
+    onComplete: finish
+  });
+
+  // 1 — letters rise in
+  tl.from(letters, {yPercent: 100, stagger: 0.025, duration: 1.25});
+
+  // 2 — the box opens between the words
+  tl.fromTo(box, {width: '0em'}, {width: '1.1em', duration: 1.25}, '< 1.25')
+    .fromTo(growingImage, {width: '0%'}, {width: '100%', duration: 1.25}, '<')
+    .fromTo(start, {x: '0em'}, {x: '-0.07em', duration: 1.25}, '<')   /* Figma: 12px gap */
+    .fromTo(end, {x: '0em'}, {x: '0.07em', duration: 1.25}, '<');
+
+  // 3 — image flicker
+  tl.fromTo(extras, {opacity: 1}, {opacity: 0, duration: 0.05, ease: 'none', stagger: 0.5}, '-=0.05');
+
+  // 4 — the box grows to fill the screen; Markus is pushed left, Arnold right
+  tl.addLabel('morph', '+=0.35')
+    .to(box, {width: () => window.innerWidth, duration: 1.6}, 'morph')
+    .to(boxInner, {top: 0, duration: 1.6}, 'morph')
+    // "Markus" is wider than "Arnold": shift the line so the box sits dead centre
+    .to(heading, {x: () => (end.offsetWidth - start.offsetWidth) / 2, duration: 1.6}, 'morph')
+    .to(growingImage, {width: () => window.innerWidth, height: () => window.innerHeight, duration: 1.6}, 'morph')
+    .to(start, {x: () => -window.innerWidth * 0.6, duration: 1.6}, 'morph+=0.15')
+    .to(end, {x: () => window.innerWidth * 0.6, duration: 1.6}, 'morph+=0.15');
+
+  // 5 — the picture is now the first slide: hand over, then the slider UI comes in
+  tl.addLabel('reveal', 'morph+=1.6')
+    .to(loader, {opacity: 0, duration: 0.3, ease: 'none'}, 'reveal')
+    .to(shade, {opacity: 1, duration: 0.8, ease: 'power2.out'}, 'reveal')
+    .to(titles, {yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out'}, 'reveal+=0.1')
+    .to(card, {yPercent: 0, opacity: 1, duration: 1.1, ease: 'expo.out'}, 'reveal+=0.25')
+    .to([overlay, nav], {opacity: 1, duration: 0.8, ease: 'power2.out'}, 'reveal+=0.4');
+
+  return tl;
+}
+
+function boot() {
+  initLayeredImageSlider();
+  const root = document.querySelector('[data-layered-slider-init]');
+  const slider = root && root._layeredSlider;
+  if (!slider) return;
+
+  // A title / the image card opens that project's case study (v02 hand-over): the slide's
+  // copy fades up and away, then the case takes over the same full-screen picture.
+  const titles = [...root.querySelectorAll('[data-layered-slider-title]')];
+  const bgs = [...root.querySelectorAll('[data-layered-slider-bg]')];
+  const moving = [root.querySelector('.layered-slider__text-collection'), root.querySelector('.layered-slider__overlay'), document.querySelector('.snav')];
+  const card = root.querySelector('[data-layered-slider-mask]');   // centred with a transform: fade only
+  const hideUI = () => {
+    gsap.to(moving, {opacity: 0, y: -14, duration: 0.45, ease: 'power2.in', stagger: 0.04, overwrite: true});
+    gsap.to(card, {opacity: 0, duration: 0.4, ease: 'power2.in', overwrite: true});
+  };
+  const showUI = () => {
+    gsap.to(moving, {opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', stagger: 0.05, overwrite: true, clearProps: 'transform,opacity'});
+    gsap.to(card, {opacity: 1, duration: 0.8, ease: 'power2.out', overwrite: true, clearProps: 'opacity'});
+  };
+  let handingOver = false;
+  root.addEventListener('layered-slider:open', (e) => {
+    const cm = window.caseModal;
+    if (!cm || cm.isOpen || cm.isBusy || handingOver) return;
+    const i = e.detail.index;
+    const id = titles[i] && titles[i].dataset.project;
+    const img = bgs[i] && bgs[i].querySelector('img');
+    if (!id) return;
+    handingOver = true;
+    slider.pause();
+    hideUI();
+    gsap.delayedCall(0.45, () => {
+      handingOver = false;
+      if (!cm.openFromImage(id, img)) { showUI(); slider.resume(); }
+    });
+  });
+  // back home: land on the project that was open last (after "Next project"), then the copy returns
+  window.addEventListener('case:closed', (e) => {
+    const i = titles.findIndex((t) => t.dataset.project === e.detail.id);
+    if (!e.detail.toHero && i > -1 && i !== slider.activeIndex) slider.goToIndex(i);
+    showUI();
+  });
+
+  // the slider stands still while a case study is open
+  new MutationObserver(() => {
+    document.documentElement.classList.contains('is--case-open') ? slider.pause() : slider.resume();
+  }).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+
+  // no intro this time: don't wait for the loader's images
+  if (document.documentElement.classList.contains('no-intro')) { initIntro(slider); return; }
+
+  const loaderImgs = Array.from(document.querySelectorAll('.ma-loader__img'));
+  const imgReady = loaderImgs.map((img) => img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  const timeout = new Promise((r) => setTimeout(r, 3000));
+
+  Promise.race([Promise.all([...imgReady, fontsReady]), timeout]).then(() => initIntro(slider));
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+
+<script src="js/case-modal.js"></script>
+</body>
+</html>
