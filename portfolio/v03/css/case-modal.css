@@ -272,7 +272,7 @@ html.is--case-open { overflow: hidden; }
   position: absolute; inset: 0; overflow: hidden; background: #d9d8d4;
   clip-path: inset(calc(var(--inset) * 1%) calc(var(--inset) * 1%) calc(var(--inset) * 1%) calc(var(--inset) * 1%));
 }
-.reveal__clip img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+.reveal__clip img, .reveal__clip video { display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
 
 @media (prefers-reduced-motion: reduce) {
   .case-modal *, .case-modal *::before, .case-modal *::after { transition-duration: 0.01ms !important; }

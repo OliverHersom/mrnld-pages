@@ -20,6 +20,13 @@
       <div class="reveal__clip"><img src="${img(src)}" alt="${esc(alt)}" loading="lazy"></div>
     </figure>`;
 
+  // case video: muted (so browsers allow autoplay), plays once when it is well in view, then
+  // rests on its last frame; opens with the same centre reveal as the images
+  const videoMedia = (v) => `
+    <figure class="cs-figure cs-video reveal" data-reveal style="aspect-ratio: ${esc(v.aspect || "16 / 9")}">
+      <div class="reveal__clip"><video src="../assets/video/${esc(v.src)}.mp4" muted playsinline preload="metadata" aria-label="${esc(v.alt || "")}" data-play-once></video></div>
+    </figure>`;
+
   /* every case follows the same three chapters */
   const CHAPTERS = [
     { id: "challenge", label: "Challenge" },
@@ -105,6 +112,7 @@
           <article class="rail__chapter" data-rail-chapter="result">
             <p class="cs-label" data-split>Result</p>
             ${story.result.length ? paras(story.result) : ""}
+            ${p.video ? videoMedia(p.video) : ""}
             ${gallery}
           </article>
         </div>
@@ -144,6 +152,19 @@
         splits.push(s);
       });
     }
+    let videoObserver = null;
+    function observeVideos() {
+      videoObserver = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const v = e.target;
+          const p = v.play();
+          p && p.catch(() => {});           // autoplay refused (e.g. data saver): stays on the first frame
+          videoObserver.unobserve(v);       // once only
+        });
+      }, { root: scroller, threshold: 0.6 });
+      content.querySelectorAll("video[data-play-once]").forEach((v) => videoObserver.observe(v));
+    }
     function observeSplits() {
       observer = new IntersectionObserver((entries) => {
         entries.forEach((e) => {
@@ -164,7 +185,7 @@
     }
     function setupReveals() {
       reveals = [...content.querySelectorAll("[data-reveal]")].map((el) => {
-        const r = { el, img: el.querySelector("img"), p: 0, target: 0 };
+        const r = { el, img: el.querySelector("img, video"), p: 0, target: 0 };
         applyReveal(r);
         return r;
       });
@@ -258,6 +279,8 @@
     function cleanup() {
       observer && observer.disconnect();
       observer = null;
+      videoObserver && videoObserver.disconnect();
+      videoObserver = null;
       splits.forEach((s) => s.revert());
       splits = [];
       reveals = [];
@@ -278,6 +301,7 @@
 
     function activate() {
       observeSplits();
+      observeVideos();
       revealsActive = true;
       measureReveals();
       rail && rail.reveal();

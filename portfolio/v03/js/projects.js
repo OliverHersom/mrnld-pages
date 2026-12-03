@@ -150,6 +150,8 @@ window.PROJECTS = [
     gallery: [
       { src: "qbo/04-machine-b", alt: "Qbo machines in black, grey and red", span: "wide" }
     ],
+    // v03 only: plays once in the Result chapter, above the gallery (assets/video/<src>.mp4)
+    video: { src: "qbo-teaser-drop", alt: "Qbo teaser: a coffee cube drops into the machine", aspect: "1280 / 768" },
     tiles: [
       { src: "qbo/01-shop", aspect: 1.67 },
       { src: "qbo/03-machine", aspect: 1.67 },
