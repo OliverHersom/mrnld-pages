@@ -31,5 +31,9 @@
 
 @media (max-width: 700px) {
   .snav { grid-template-columns: auto 1fr; padding: 1.25rem 20px; font-size: .875rem; }
-  .snav__links { justify-self: end; gap: 1.1rem; }
+  /* push the links to the right edge. justify-self on the list (a plain block, not a grid
+     item) works in Chrome but not in iOS Safari, where the links ran into the name */
+  .snav nav { justify-self: end; min-width: 0; }
+  .snav__links { justify-content: flex-end; gap: 1.1rem; }
+  .snav__name { white-space: nowrap; margin-right: 1rem; }
 }
