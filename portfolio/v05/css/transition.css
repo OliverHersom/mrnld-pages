@@ -1,0 +1,50 @@
+/* =========================================================
+   Window transition between pages (Work ⇄ About ⇄ Contact)
+   Built on the browser's cross-document View Transitions — no JS router needed.
+   - The next page opens in a thin window sitting on the bottom edge of the screen
+     that grows to the full screen, while its picture settles
+     from a slight zoom.
+   - The old page grows past you and dims.
+   - Each page's own load animation (titles rising in) plays inside the window.
+   Browsers without support (e.g. Firefox today) just navigate normally.
+   Idea after annnimate's "Window Transition".
+   ========================================================= */
+
+@view-transition { navigation: auto; }
+
+:root { --wt-ease: cubic-bezier(0.625, 0.05, 0, 1); --wt-time: 1.15s; }
+
+::view-transition-group(root) { animation-duration: var(--wt-time); }
+
+/* old page: grows towards you and dims */
+::view-transition-old(root) {
+  animation: wt-old var(--wt-time) var(--wt-ease) both;
+  transform-origin: 50% 50%;
+}
+/* new page: a thin window at the bottom that opens to full screen, picture settling inside */
+::view-transition-new(root) {
+  animation: wt-new var(--wt-time) var(--wt-ease) both;
+  transform-origin: 50% 100%;
+  mix-blend-mode: normal;
+}
+
+@keyframes wt-old {
+  from { transform: scale(1);    filter: brightness(1); }
+  to   { transform: scale(1.12); filter: brightness(.35); }
+}
+@keyframes wt-new {
+  /* bottom inset stays 0 the whole time: the window is always attached to the bottom edge */
+  from { clip-path: inset(calc(100% - 4px) 38% 0 38%); transform: scale(1.18); }
+  to   { clip-path: inset(0 0 0 0);                   transform: scale(1); }
+}
+
+/* the menu pill is lifted out of the page snapshots: it is drawn on top, in the same
+   place on both pages, so it never moves, scales, dims or gets clipped by the window */
+.mnav__surface { view-transition-name: mnav-pill; }
+::view-transition-group(mnav-pill) { animation-duration: var(--wt-time); }
+::view-transition-old(mnav-pill),
+::view-transition-new(mnav-pill) { animation-duration: var(--wt-time); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

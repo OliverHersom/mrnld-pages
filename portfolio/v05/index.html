@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Markus Arnold — Industrial Design</title>
+  <meta name="description" content="Industrial design portfolio — EGYM, Sennheiser, Qbo, Huawei.">
+  <link rel="preload" href="fonts/switzer/Switzer-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/switzer.css">
+  <link rel="stylesheet" href="css/case-modal.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/transition.css">
+  <script>
+    /* The "Markus [image] Arnold" intro plays only on the first direct visit in a browser session.
+       Coming from another page of the site (menu, footer, back link) or returning/reloading later
+       in the same session goes straight to the grid. Decided here, before anything is painted. */
+    (function () {
+      var fromSite = false, seen = false;
+      try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+      try { seen = sessionStorage.getItem('ma-intro-seen') === '1'; } catch (e) {}
+      if (fromSite || seen) document.documentElement.classList.add('no-intro');
+      else { try { sessionStorage.setItem('ma-intro-seen', '1'); } catch (e) {} }
+    })();
+  </script>
+  <style>
+    .no-intro .ma-loader { display: none; }
+    :root {
+      --bg: #fff;
+      --ink: #201d1d;
+      --ink-soft: #5d5d5d;
+      --line: 207, 207, 207;      /* #CFCFCF — Figma grid lines */
+      --line-o: 0;                /* animated in by the intro */
+      /* Figma frame 1440 wide: cell 566px, card 368px, label 15px */
+      --cell: max(39.3056vw, 17rem);
+      --card: calc(var(--cell) * .6505);
+      --label: clamp(12px, 1.0417vw, 18px);
+      --font: "Switzer", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      font-weight: 400;
+      font-synthesis: none;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       Intro — Willem loading animation, "Markus [ ] Arnold"
+       ========================================================= */
+    .ma-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background: var(--bg);
+      color: #161616;              /* Figma */
+      visibility: hidden;          /* shown by the timeline once assets are ready */
+    }
+
+    .ma-loader__h1 {
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      font-size: clamp(2.5rem, 11.667vw, 15rem);   /* Figma: 168px at 1440 */
+      font-weight: 400;                             /* Figma: Switzer Regular */
+      line-height: .75;
+      letter-spacing: -.03em;                       /* Figma: -5.04px */
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .ma-loader__word {
+      display: flex;
+      overflow: hidden;
+      padding-bottom: .04em;       /* keep descender-less glyphs from clipping */
+    }
+    .ma-loader__word.is--start { justify-content: flex-end; }
+    .ma-loader__word.is--end   { justify-content: flex-start; }
+
+    .ma-loader__letter { display: block; position: relative; }
+
+    .ma-loader__box {
+      display: flex;
+      flex-flow: column;
+      justify-content: center;
+      align-items: center;
+      width: 0;
+      position: relative;
+    }
+
+    .ma-loader__box-inner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 1.1em;
+      height: 1.04em;                               /* Figma: image 185×175 on 168px type */
+      position: relative;
+      top: -.13em;                                  /* optical centre: middle of the capitals, not of the line box */
+    }
+
+    .ma-loader__image {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 0%;
+      height: 100%;
+      position: absolute;
+      overflow: hidden;
+    }
+
+    .ma-loader__image-wrap {
+      width: 100%;
+      min-width: 1.1em;
+      height: 100%;
+      position: absolute;
+    }
+
+    .ma-loader__img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+    .ma-loader__img.is--1 { z-index: 3; }
+    .ma-loader__img.is--2 { z-index: 2; }
+    .ma-loader__img.is--3 { z-index: 1; }
+
+    /* =========================================================
+       Infinite grid — Figma "Grid" (MA-Website 80:206)
+       ========================================================= */
+    .infinite-grid {
+      touch-action: none;
+      width: 100%;
+      height: 100svh;
+      position: relative;
+      overflow: clip;
+      cursor: grab;
+    }
+
+    .infinite-grid[data-infinite-grid-status="dragging"] { cursor: grabbing; }
+
+    .infinite-grid__collection {
+      will-change: transform;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+    }
+
+    .infinite-grid__list {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .infinite-grid__item {
+      box-sizing: border-box;
+      width: var(--cell);
+      height: var(--cell);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-right: 1px solid rgba(var(--line), var(--line-o));
+      border-bottom: 1px solid rgba(var(--line), var(--line-o));
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .infinite-grid__card {
+      width: var(--card);
+      height: var(--card);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .infinite-grid[data-infinite-grid-status="dragging"] .infinite-grid__card { cursor: grabbing; }
+
+    .infinite-grid__media {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f1f1f1;
+    }
+
+    .infinite-grid__card-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transition: transform .9s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    .infinite-grid__label {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      gap: 1em;
+      margin-top: calc(var(--label) * .27);   /* 4px at 15px */
+      font-size: var(--label);
+      line-height: normal;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .infinite-grid__label span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (hover: hover) {
+      .infinite-grid[data-infinite-grid-status="idle"] .infinite-grid__card:hover .infinite-grid__card-img {
+        transform: scale(1.04);
+      }
+      .infinite-grid[data-infinite-grid-status="idle"] .infinite-grid__card:hover .infinite-grid__label {
+        color: var(--ink);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .infinite-grid__card-img { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== Intro: Willem loading animation → morphs into the grid's centre card ===== -->
+<div class="ma-loader" data-ma-loader aria-hidden="true">
+  <div class="ma-loader__h1">
+    <div class="ma-loader__word is--start">
+      <span class="ma-loader__letter">M</span><span class="ma-loader__letter">a</span><span class="ma-loader__letter">r</span><span class="ma-loader__letter">k</span><span class="ma-loader__letter">u</span><span class="ma-loader__letter">s</span>
+    </div>
+    <div class="ma-loader__box">
+      <div class="ma-loader__box-inner">
+        <div class="ma-loader__image">
+          <div class="ma-loader__image-wrap">
+            <img class="ma-loader__img is--extra is--1" src="images/grid/egym-press.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--extra is--2" src="images/grid/urbanite-lifestyle.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--extra is--3" src="images/grid/qbo-machines.jpg" loading="eager" alt="">
+            <img class="ma-loader__img is--final" src="images/grid/huawei-matepad.jpg" loading="eager" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ma-loader__word is--end">
+      <span class="ma-loader__letter">A</span><span class="ma-loader__letter">r</span><span class="ma-loader__letter">n</span><span class="ma-loader__letter">o</span><span class="ma-loader__letter">l</span><span class="ma-loader__letter">d</span>
+    </div>
+  </div>
+</div>
+
+<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Markus Arnold — Industrial Design</h1>
+
+<!-- ===== Infinite grid =====
+     The 9 items form the Figma 3×3 block (row by row, top-left first).
+     The block tiles endlessly; item 5 (Huawei MatePad) sits in the centre. -->
+<section data-infinite-grid-status="loading" data-infinite-grid-init="" class="infinite-grid" aria-label="Selected work">
+  <div data-infinite-grid-collection="" class="infinite-grid__collection">
+    <div data-infinite-grid-list="" class="infinite-grid__list">
+      <div data-infinite-grid-item="" data-project="huawei" data-project-title="Huawei MateBook Fold" data-project-year="2023" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/huawei-matebook-fold.jpg" loading="lazy" alt="Huawei MateBook Fold" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Huawei MateBook Fold</span><span>2023</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="qbo" data-project-title="Qbo You-rista" data-project-year="2013" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/qbo-system.jpg" loading="lazy" alt="Qbo coffee machine with milk frother and app" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Qbo You-rista</span><span>2013</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="urbanite" data-project-title="Sennheiser Urbanite" data-project-year="2015" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/urbanite-campaign.jpg" loading="lazy" alt="Urbanite campaign posters on a construction hoarding" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Sennheiser Urbanite</span><span>2015</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="egym" data-project-title="EGYM Smart Strength" data-project-year="2019" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/egym-press.jpg" loading="eager" alt="Athlete training on an EGYM smart strength machine" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>EGYM Smart Strength</span><span>2019</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="huawei" data-project-title="Huawei MatePad Edge" data-project-year="2023" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/huawei-matepad.jpg" loading="eager" alt="Huawei tablet with glowing rear light" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Huawei MatePad Edge</span><span>2023</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="qbo" data-project-title="Qbo You-rista" data-project-year="2013" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/qbo-machines.jpg" loading="eager" alt="Qbo machines in grey, black and red" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Qbo You-rista</span><span>2013</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="qbo" data-project-title="Qbo You-rista" data-project-year="2013" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/qbo-latte.jpg" loading="lazy" alt="Qbo machine with a latte macchiato" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Qbo You-rista</span><span>2013</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="urbanite" data-project-title="Sennheiser Urbanite" data-project-year="2015" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/urbanite-lifestyle.jpg" loading="lazy" alt="Woman wearing Urbanite headphones against a graffiti wall" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Sennheiser Urbanite</span><span>2015</span></p></div></div>
+      <div data-infinite-grid-item="" data-project="huawei" data-project-title="Huawei MateView" data-project-year="2021" class="infinite-grid__item"><div data-infinite-grid-card="" class="infinite-grid__card"><div class="infinite-grid__media"><img src="images/grid/huawei-mateview.jpg" loading="lazy" alt="Huawei MateView monitor on a desk" class="infinite-grid__card-img"></div><p class="infinite-grid__label" style="margin-bottom:0"><span>Huawei MateView</span><span>2021</span></p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Case modal — v02 case-study structure (hero, feature rail, chapters, next project) in a modal ===== -->
+<div class="case-modal" data-case-modal="" data-case-modal-status="closed" aria-hidden="true">
+  <div class="case-modal__backdrop" data-case-modal-close=""></div>
+  <article class="case-modal__panel" role="dialog" aria-modal="true" aria-labelledby="case-title">
+    <div class="case__bar">
+      <span class="case__brand">Markus Arnold</span>
+      <button type="button" class="case__close" data-case-modal-close="">Close
+        <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+    <div class="case__scroll" data-case-scroll tabindex="-1">
+      <div class="case__content" data-case-content></div>
+    </div>
+  </article>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="js/projects.js"></script>
+<script>
+gsap.registerPlugin(Observer);
+
+/* =========================================================
+   Infinite grid
+   ========================================================= */
+function initInfiniteCardsGrid() {
+  const wrapper = document.querySelector('[data-infinite-grid-init]');
+  if (!wrapper) return null;
+
+  const wheelSpeed = 0.6;     // wheel/trackpad speed
+  const dragSpeed = 1.2;      // drag speed
+  const gridOverscan = 1;     // extra rows/columns outside the viewport
+  const positionLerp = 0.05;  // movement smoothing
+  const blockSize = 3;        // items form a 3×3 block (Figma layout) that tiles
+
+  const collection = wrapper.querySelector('[data-infinite-grid-collection]');
+  const sourceList = wrapper.querySelector('[data-infinite-grid-list]');
+  const originalItems = Array.from(sourceList.querySelectorAll('[data-infinite-grid-item]')).map((item) => item.cloneNode(true));
+  if (!collection || !originalItems.length) return null;
+
+  let observer;
+  let cards = [];
+  let cardElements = [];
+  let locked = true;          // released when the intro finishes
+  const timers = {};
+  const size = {};
+  const pos = {};
+  const api = {centerCard: null, cardElements: () => cardElements, items: () => Array.from(sourceList.children)};
+
+  const setStatus = (status) => wrapper.setAttribute('data-infinite-grid-status', status);
+  const wrapValue = (value, s) => ((value % s) + s) % s;
+  const mod = (n, m) => ((n % m) + m) % m;
+  const roundUpToBlock = (n) => Math.ceil(n / blockSize) * blockSize;
+
+  function buildGrid() {
+    if (observer) observer.kill();
+    clearTimeout(timers.scroll);
+    gsap.ticker.remove(updateGrid);
+
+    sourceList.innerHTML = '';
+
+    const measure = originalItems[0].cloneNode(true);
+    measure.style.visibility = 'hidden';
+    wrapper.appendChild(measure);
+    const rect = measure.getBoundingClientRect();
+    measure.remove();
+    size.itemW = rect.width;
+    size.itemH = rect.height;
+    if (!size.itemW || !size.itemH) return;
+
+    // Column/row counts are multiples of 3 so the 3×3 block wraps seamlessly.
+    const columns = roundUpToBlock(Math.ceil(wrapper.clientWidth / size.itemW) + gridOverscan * 2);
+    const rows = roundUpToBlock(Math.ceil(wrapper.clientHeight / size.itemH) + gridOverscan * 2);
+    const centerColumn = Math.floor(columns / 2);
+    const centerRow = Math.floor(rows / 2);
+    const fragment = document.createDocumentFragment();
+
+    size.totalW = columns * size.itemW;
+    size.totalH = rows * size.itemH;
+    cards = [];
+    cardElements = [];
+    api.centerCard = null;
+
+    gsap.set(collection, {x: 0, y: 0, force3D: true});
+    collection.style.width = `${size.totalW}px`;
+    collection.style.height = `${size.totalH}px`;
+
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const blockRow = mod(row - centerRow + 1, blockSize);
+        const blockCol = mod(column - centerColumn + 1, blockSize);
+        const item = originalItems[(blockRow * blockSize + blockCol) % originalItems.length].cloneNode(true);
+        const card = item.querySelector('[data-infinite-grid-card]');
+        const isCenter = row === centerRow && column === centerColumn;
+
+        item._dist = Math.hypot(row - centerRow, column - centerColumn);
+        if (!isCenter) item.setAttribute('aria-hidden', 'true');
+        if (isCenter) api.centerCard = card;
+
+        cards.push({
+          baseX: column * size.itemW,
+          baseY: row * size.itemH,
+          xSetter: gsap.quickSetter(item, 'x', 'px'),
+          ySetter: gsap.quickSetter(item, 'y', 'px')
+        });
+        if (card) cardElements.push(card);
+        fragment.appendChild(item);
+      }
+    }
+
+    sourceList.appendChild(fragment);
+    gsap.set(cardElements, {force3D: true});
+
+    pos.x = pos.targetX = wrapper.clientWidth * 0.5 - centerColumn * size.itemW - size.itemW * 0.5;
+    pos.y = pos.targetY = wrapper.clientHeight * 0.5 - centerRow * size.itemH - size.itemH * 0.5;
+
+    updateGrid();
+    gsap.ticker.add(updateGrid);
+    if (!locked) setStatus('idle');
+
+    observer = Observer.create({
+      target: wrapper,
+      type: 'wheel,touch,pointer',
+      preventDefault: true,
+      dragMinimum: 3,
+      onPress() { if (!locked) setStatus('dragging'); },
+      onRelease() { if (!locked) setStatus('idle'); },
+      onStop() { if (!locked) setStatus('idle'); },
+      onChange: handleMovement
+    });
+  }
+
+  function updateGrid() {
+    pos.x += (pos.targetX - pos.x) * positionLerp;
+    pos.y += (pos.targetY - pos.y) * positionLerp;
+
+    const offsetX = size.itemW * gridOverscan;
+    const offsetY = size.itemH * gridOverscan;
+
+    cards.forEach(({baseX, baseY, xSetter, ySetter}) => {
+      xSetter(wrapValue(baseX + pos.x + offsetX, size.totalW) - offsetX);
+      ySetter(wrapValue(baseY + pos.y + offsetY, size.totalH) - offsetY);
+    });
+  }
+
+  function handleMovement(self) {
+    if (locked) return;
+    const isWheel = self.event.type === 'wheel';
+    const speed = isWheel ? wheelSpeed : dragSpeed;
+    const deltaX = gsap.utils.clamp(-80, 80, self.deltaX * speed);
+    const deltaY = gsap.utils.clamp(-80, 80, self.deltaY * speed);
+
+    if (isWheel) {
+      setStatus('scrolling');
+      clearTimeout(timers.scroll);
+      timers.scroll = setTimeout(() => setStatus('idle'), 200);
+    }
+
+    pos.targetX += isWheel ? -deltaX : deltaX;
+    pos.targetY += isWheel ? -deltaY : deltaY;
+  }
+
+  window.addEventListener('resize', () => {
+    clearTimeout(timers.resize);
+    timers.resize = setTimeout(buildGrid, 200);
+  });
+
+  document.documentElement.addEventListener('mouseleave', () => {
+    if (locked) return;
+    setStatus('idle');
+    if (observer) { observer.disable(); observer.enable(); }
+  });
+
+  buildGrid();
+
+  api.unlock = () => { locked = false; setStatus('idle'); };
+  api.isLocked = () => locked;
+  return api;
+}
+
+/* =========================================================
+   Intro — Willem loading animation (Osmo), adapted:
+   "Markus" slides left, "Arnold" slides right, the image box
+   grows into the grid's centre card, then the grid builds out.
+   ========================================================= */
+function initIntro(grid) {
+  const loader = document.querySelector('[data-ma-loader]');
+  const wrapper = document.querySelector('[data-infinite-grid-init]');
+  const letters = loader.querySelectorAll('.ma-loader__letter');
+  const heading = loader.querySelector('.ma-loader__h1');
+  const box = loader.querySelector('.ma-loader__box');
+  const boxInner = loader.querySelector('.ma-loader__box-inner');
+  const growingImage = loader.querySelector('.ma-loader__image');
+  const start = loader.querySelector('.ma-loader__word.is--start');
+  const end = loader.querySelector('.ma-loader__word.is--end');
+  const extras = loader.querySelectorAll('.ma-loader__img.is--extra');
+
+  const finish = () => {
+    loader.remove();
+    gsap.set(wrapper, {'--line-o': 1});
+    gsap.set(grid.cardElements(), {clearProps: 'opacity,transform'});
+    grid.unlock();
+    window.dispatchEvent(new Event('intro:done')); // the menu pill waits for this
+  };
+
+  const skip = document.documentElement.classList.contains('no-intro');
+  if (skip || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    finish();
+    if (skip) {   // a short, quiet fade instead of the full intro
+      gsap.from(grid.cardElements(), {opacity: 0, duration: 0.6, ease: 'power2.out', stagger: 0.02, clearProps: 'opacity'});
+    }
+    return;
+  }
+
+  // Everything except the centre card waits for the morph.
+  const others = () => grid.cardElements().filter((c) => c !== grid.centerCard);
+  gsap.set(others(), {opacity: 0, scale: .85});
+  gsap.set(grid.centerCard, {opacity: 0});
+
+  const cardSize = () => grid.centerCard.getBoundingClientRect().width;
+
+  const tl = gsap.timeline({
+    defaults: {ease: 'expo.inOut'},
+    onStart: () => { loader.style.visibility = 'visible'; },
+    onComplete: finish
+  });
+
+  // 1 — letters rise in
+  tl.from(letters, {yPercent: 100, stagger: 0.025, duration: 1.25});
+
+  // 2 — the box opens between the words
+  tl.fromTo(box, {width: '0em'}, {width: '1.1em', duration: 1.25}, '< 1.25')
+    .fromTo(growingImage, {width: '0%'}, {width: '100%', duration: 1.25}, '<')
+    .fromTo(start, {x: '0em'}, {x: '-0.07em', duration: 1.25}, '<')   /* Figma: 12px gap */
+    .fromTo(end, {x: '0em'}, {x: '0.07em', duration: 1.25}, '<');
+
+  // 3 — image flicker
+  tl.fromTo(extras, {opacity: 1}, {opacity: 0, duration: 0.05, ease: 'none', stagger: 0.5}, '-=0.05');
+
+  // 4 — box grows into the centre card; Markus is pushed left, Arnold right
+  tl.addLabel('morph', '+=0.35')
+    .to(box, {width: () => cardSize(), duration: 1.6}, 'morph')
+    // drop the optical offset so the image lands exactly on the (geometrically centred) grid card
+    .to(boxInner, {top: 0, duration: 1.6}, 'morph')
+    // "Markus" is wider than "Arnold": shift the line so the box lands dead centre on the card
+    .to(heading, {x: () => (end.offsetWidth - start.offsetWidth) / 2, duration: 1.6}, 'morph')
+    .to(growingImage, {width: () => cardSize(), height: () => cardSize(), duration: 1.6}, 'morph')
+    .to(start, {x: () => -window.innerWidth * 0.5, duration: 1.6}, 'morph+=0.15')
+    .to(end, {x: () => window.innerWidth * 0.5, duration: 1.6}, 'morph+=0.15');
+
+  // 5 — the grid builds out around the card
+  tl.addLabel('reveal', 'morph+=1.25')
+    .to(loader, {backgroundColor: 'rgba(255,255,255,0)', duration: 0.6, ease: 'power2.out'}, 'reveal')
+    .to(wrapper, {'--line-o': 1, duration: 1.2, ease: 'power2.out'}, 'reveal')
+    .to(others(), {
+      opacity: 1,
+      scale: 1,
+      duration: 1.2,
+      ease: 'expo.out',
+      stagger: (i, el) => el.closest('[data-infinite-grid-item]')._dist * 0.08
+    }, 'reveal')
+    .set(grid.centerCard, {opacity: 1}, 'reveal+=0.4');
+
+  return tl;
+}
+
+function boot() {
+  const grid = initInfiniteCardsGrid();
+  if (!grid) return;
+
+  window.__grid = grid;
+  // no intro this time: don't wait for the loader's images
+  if (document.documentElement.classList.contains('no-intro')) { initIntro(grid); return; }
+
+  const loaderImgs = Array.from(document.querySelectorAll('.ma-loader__img'));
+  const imgReady = loaderImgs.map((img) => img.decode ? img.decode().catch(() => {}) : Promise.resolve());
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  const timeout = new Promise((r) => setTimeout(r, 3000));
+
+  Promise.race([Promise.all([...imgReady, fontsReady]), timeout]).then(() => initIntro(grid));
+  window.__grid = grid;
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+
+<script src="js/case-modal.js"></script>
+<script src="js/menu.js"></script>
+</body>
+</html>
