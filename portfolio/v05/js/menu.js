@@ -2,24 +2,18 @@
    - Closed: a pill at the bottom centre with a rolling "Menu / Close" label and a
      dot-grid / × icon.   - Open: the pill itself (the surface) grows into the panel — its real width,
      height and radius animate; the panel inside is a fixed-size box it uncovers.
-     The page dims, link letters cascade in, previews rise in.
-   - Hover a link: its letters roll, and the filmstrip slides to that link's
-     preview set with the photos dragging slightly behind.
-   - Close: photos lift away first, then the rest, then the pill shrinks back.
+     The page dims, link letters cascade in.
+   - Hover a link: its letters roll and it lights up.
+   - Close: the links lift away, then the pill shrinks back.
    Built in vanilla JS + GSAP from the descriptions of annnimate's
    "Morphing Pill Menu" (button) and "Preview Menu" (open layout). */
 
 (function () {
-  const A = (p) => `../assets/img/${p}.jpg`;
-  const G = (p) => `images/grid/${p}.jpg`;
   // Site pages. `page` is the file the link goes to; the current page is marked.
   const LINKS = [
-    { id: "work",    label: "Work",    page: "index.html",   meta: "Selected projects",
-      previews: [G("huawei-matepad"), G("egym-press"), G("qbo-machines")] },
-    { id: "about",   label: "About",   page: "about.html",   meta: "Profile",
-      previews: [A("egym/04-coach"), A("huawei/06-mateview"), A("qbo/02-system")] },
-    { id: "contact", label: "Contact", page: "contact.html", meta: "Say hello",
-      previews: [G("urbanite-lifestyle"), G("qbo-latte"), G("huawei-matebook-fold")] }
+    { id: "work",    label: "Work",    page: "index.html" },
+    { id: "about",   label: "About",   page: "about.html" },
+    { id: "contact", label: "Contact", page: "contact.html" }
   ];
   const currentPage = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   const isCurrent = (l) => l.page === currentPage || (l.page === "index.html" && currentPage === "");
@@ -37,22 +31,10 @@
             ${LINKS.map((l) => `
               <a href="${l.page}" class="mnav__link" data-mnav-link="${l.id}" aria-label="${l.label}"${isCurrent(l) ? ' aria-current="page"' : ""}>
                 <span class="mnav__label">${chars(l.label)}</span>
-                <span class="mnav__meta" data-mnav-fade>${isCurrent(l) ? "You are here" : l.meta}</span>
               </a>`).join("")}
           </nav>
 
-          <div class="mnav__strip">
-            <div class="mnav__window">
-              <div class="mnav__track" data-mnav-track>
-                ${LINKS.map((l) => `
-                  <div class="mnav__set">
-                    ${l.previews.map((src) => `<figure class="mnav__fig" data-mnav-fig><img src="${src}" alt="" loading="lazy"></figure>`).join("")}
-                  </div>`).join("")}
-              </div>
-            </div>
-          </div>
-
-          <div class="mnav__foot" data-mnav-fade><span>© ${new Date().getFullYear()} Markus Arnold</span><span class="mnav__legal"><!-- TODO: point to privacy.html / imprint.html once the legal texts exist --><a href="#">Privacy</a><a href="#">Imprint</a></span></div>
+          <div class="mnav__foot" data-mnav-fade><!-- TODO: point to privacy.html / imprint.html once the legal texts exist --><a href="#">Privacy</a><a href="#">Imprint</a></div>
         </div>
 
         <button type="button" class="mnav__toggle" data-mnav-toggle aria-expanded="false" aria-controls="mnav-panel">
@@ -80,8 +62,6 @@
     const dim = $("[data-mnav-dim]");
     const roller = $("[data-mnav-roller]");
     const icon = $("[data-mnav-icon]");
-    const track = $("[data-mnav-track]");
-    const figs = $$("[data-mnav-fig]");
     const fades = $$("[data-mnav-fade]");
     const links = $$("[data-mnav-link]");
     const linkChars = links.map((l) => [...l.querySelectorAll(".mnav__ch-in")]);
@@ -96,10 +76,10 @@
     const closed = () => ({ width: toggle.offsetWidth, height: toggle.offsetHeight, borderRadius: toggle.offsetHeight / 2 });
     function openSize() {
       const small = window.innerWidth <= 700;
-      // previews sit below the links, so the panel is a slim single column
-      const w = small ? window.innerWidth - 16 : Math.min(560, window.innerWidth - 32);
+      // a slim centred column: links above a row of Privacy · Close · Imprint
+      const w = Math.min(360, window.innerWidth - (small ? 16 : 32));
       const bottom = parseFloat(getComputedStyle(surface).bottom) || 20;
-      // height hugs the content (no dead space between links and previews), capped by the viewport
+      // height hugs the content, capped by the viewport
       panel.style.setProperty("--open-w", `${w}px`);
       panel.style.setProperty("--open-h", "auto");
       const natural = panel.offsetHeight;
@@ -121,7 +101,6 @@
     gsap.set(surface, { x: 0, xPercent: -50 });
     park();
     linkChars.forEach((c) => gsap.set(c, { yPercent: 100 }));
-    gsap.set(figs, { yPercent: 30, opacity: 0 });
     gsap.set(fades, { opacity: 0, y: 12 });
 
     /* ---------- pill appears once the intro is done ---------- */
@@ -158,19 +137,14 @@
       check();
     }
 
-    /* ---------- filmstrip ---------- */
+    /* ---------- active link (lit up) ---------- */
     function setActive(i, instant) {
       if (i === active && !instant) return;
-      const dir = i > active ? 1 : -1;
       active = i;
       links.forEach((l, k) => l.classList.toggle("is--active", k === i));
-      if (instant) { gsap.set(track, { xPercent: -100 * i }); return; }
-      gsap.to(track, { xPercent: -100 * i, duration: 0.9, ease: "expo.out", overwrite: true });
-      // photos drag slightly behind and settle
-      gsap.fromTo(figs, { x: dir * 28 }, { x: 0, duration: 1.2, ease: "expo.out", stagger: 0.025, overwrite: "auto" });
     }
 
-    /* ---------- link hover: letter roll + preview set ---------- */
+    /* ---------- link hover: letter roll + highlight ---------- */
     function roll(i, up) {
       gsap.to(linkChars[i], { yPercent: up ? -100 : 0, duration: 0.55, ease: "power3.out", stagger: 0.014, overwrite: true });
     }
@@ -203,8 +177,7 @@
         .to(roller, { yPercent: -50, duration: 0.6, ease: "expo.out" }, 0)
         .to(icon, { yPercent: -50, duration: 0.6, ease: "expo.out" }, 0.04)
         .to(surface, { ...target, duration: 1.05, ease: "elastic.out(1, 0.9)" }, 0)
-        .to(fades, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.04 }, 0.35)
-        .to(figs, { yPercent: 0, opacity: 1, duration: 1, ease: "expo.out", stagger: 0.03 }, 0.4);
+        .to(fades, { opacity: 1, y: 0, duration: 0.8, ease: "expo.out", stagger: 0.04 }, 0.35);
 
       // letters cascade in; each link unlocks its hover when its own entrance lands
       links.forEach((l, i) => {
@@ -231,19 +204,17 @@
         onComplete() {
           root.classList.remove("is--open");
           gsap.set(dim, { visibility: "hidden" });
-          gsap.set(figs, { yPercent: 30, opacity: 0 });
           linkChars.forEach((c) => gsap.set(c, { yPercent: 100 }));
           after && after();
         }
       });
-      // photos lift away first, then everything else, then the pill shrinks back
-      tl.to(figs, { yPercent: -20, opacity: 0, duration: 0.35, ease: "power2.in", stagger: 0.02 }, 0)
-        .to(linkChars.flat(), { yPercent: -100, duration: 0.4, ease: "power2.in", stagger: 0.003 }, 0.1)
-        .to(fades, { opacity: 0, y: -8, duration: 0.3, ease: "power2.in" }, 0.1)
-        .to(roller, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.2)
-        .to(icon, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.24)
-        .to(surface, { ...closed(), duration: 0.75, ease: "expo.inOut" }, 0.3)
-        .to(dim, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.45);
+      // links lift away first, then the pill shrinks back
+      tl.to(linkChars.flat(), { yPercent: -100, duration: 0.4, ease: "power2.in", stagger: 0.003 }, 0)
+        .to(fades, { opacity: 0, y: -8, duration: 0.3, ease: "power2.in" }, 0)
+        .to(roller, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.1)
+        .to(icon, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.14)
+        .to(surface, { ...closed(), duration: 0.75, ease: "expo.inOut" }, 0.2)
+        .to(dim, { opacity: 0, duration: 0.5, ease: "power2.inOut" }, 0.35);
 
       if (reduced) tl.progress(1);
       toggle.focus({ preventScroll: true });

@@ -315,12 +315,33 @@
       const r = el.getBoundingClientRect();
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     };
-    function makeFlyer(src, rect) {
-      const f = document.createElement("img");
+    // Where the card's image really sits inside its frame (grid parallax zoom/shift and
+    // hover zoom included), in % of the frame — so the flyer matches the card exactly.
+    const FULL = { left: "0%", top: "0%", width: "100%", height: "100%" };
+    function framingOf(media) {
+      const img = media && media.querySelector("img");
+      if (!img) return FULL;
+      const b = media.getBoundingClientRect();
+      const r = img.getBoundingClientRect();
+      if (!b.width || !b.height) return FULL;
+      return {
+        left: `${((r.left - b.left) / b.width) * 100}%`,
+        top: `${((r.top - b.top) / b.height) * 100}%`,
+        width: `${(r.width / b.width) * 100}%`,
+        height: `${(r.height / b.height) * 100}%`
+      };
+    }
+    // a clipping frame with the image inside; returns the frame (flyer.img is the image)
+    function makeFlyer(src, rect, framing = FULL) {
+      const f = document.createElement("div");
       f.className = "case-flyer";
-      f.src = src;
-      f.alt = "";
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      f.appendChild(img);
       gsap.set(f, rect);
+      gsap.set(img, framing);
+      f.img = img;
       document.body.appendChild(f);
       return f;
     }
@@ -351,12 +372,13 @@
         gsap.set(bar.children, { yPercent: 120, opacity: 0 });
         const card = source.closest("[data-infinite-grid-card]");
         flown = { media: source, card };
-        const flyer = makeFlyer(hero.src, rectOf(source));
+        const flyer = makeFlyer(hero.src, rectOf(source), framingOf(source));
         gsap.set(card, { opacity: 0 });
 
         tl = gsap.timeline({ onComplete: () => { busy = false; } })
           .fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.out" }, 0)
           .to(flyer, { ...rectOf(heroSec), duration: 1.2, ease: "slideshow-wipe" }, 0)
+          .to(flyer.img, { ...FULL, duration: 1.2, ease: "slideshow-wipe" }, 0)   // card framing → plain hero framing
           // 2 — it lands exactly on the hero: swap it for the real hero image
           .add(() => { gsap.set(panel, { clipPath: clipToHero() }); flyer.remove(); }, 1.2)
           // 3 — the rest of the case unfolds below the hero
@@ -436,6 +458,8 @@
             flyer = makeFlyer(heroImg.src, rectOf(heroSec));
             gsap.set(panel, { clipPath: clipNone() });
             gsap.to(flyer, { ...rectOf(back.media), duration: 0.75, ease: "expo.inOut" });
+            // land on the card's own framing (parallax zoom/shift), so nothing snaps on hand-back
+            gsap.to(flyer.img, { ...framingOf(back.media), duration: 0.75, ease: "expo.inOut" });
           }, 0.45)
           .to(backdrop, { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.5)
           .add(() => { gsap.set(back.card, { opacity: 1 }); flyer && flyer.remove(); }, 1.2);

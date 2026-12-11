@@ -79,13 +79,21 @@ html.is--case-open { overflow: hidden; }
   .case-modal .cs-hero__foot { margin-top: 0; padding-top: .75em; }
 }
 
-/* Card → hero hand-over: a copy of the clicked card image flies to the hero's spot */
+/* Card → hero hand-over: a copy of the clicked card image flies to the hero's spot.
+   The frame clips; the image inside starts/ends with the card's parallax zoom and shift. */
 .case-flyer {
   position: fixed;
   z-index: 101;
   margin: 0;
-  object-fit: cover;
+  overflow: hidden;
   pointer-events: none;
+  will-change: left, top, width, height;
+}
+.case-flyer img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  object-fit: cover;
   will-change: left, top, width, height;
 }
 
