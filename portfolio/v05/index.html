@@ -31,7 +31,9 @@
       --line: 207, 207, 207;      /* #CFCFCF — Figma grid lines */
       --line-o: 0;                /* animated in by the intro */
       /* Figma frame 1440 wide: cell 566px, card 368px, label 15px */
-      --cell: max(39.3056vw, 17rem);
+      /* capped at 45rem (720px) so wide and ultrawide screens show more projects:
+         ~3.5 across at 2560px, ~4.8 at 3440px; 1440px and smaller are unchanged */
+      --cell: min(max(39.3056vw, 17rem), 45rem);
       --card: calc(var(--cell) * .6505);
       --label: clamp(12px, 1.0417vw, 18px);
       --font: "Switzer", "Helvetica Neue", Arial, sans-serif;
@@ -174,8 +176,6 @@
       position: absolute;
       top: 0;
       left: 0;
-      border-right: 1px solid rgba(var(--line), var(--line-o));
-      border-bottom: 1px solid rgba(var(--line), var(--line-o));
       will-change: transform;
       backface-visibility: hidden;
     }
@@ -327,6 +327,12 @@ function initInfiniteCardsGrid() {
   const dragSpeed = 1.2;      // drag speed
   const gridOverscan = 1;     // extra rows/columns outside the viewport
   const positionLerp = 0.05;  // movement smoothing
+  const xToYInfluence = 0.2;  // horizontal movement also nudges the grid vertically
+  // Image parallax: each image is zoomed slightly and shifted inside its frame by where
+  // its card sits on screen, so images drift against the canvas while dragging.
+  const parallaxZoom = 0.1;   // extra image scale that gives the image room to move (10%)
+  const parallaxShift = 4.5;  // max shift in % of the frame; keep below parallaxZoom * 50
+  const parallaxEase = 0.04;  // how gently the effect fades in after the intro
   const blockSize = 3;        // items form a 3×3 block (Figma layout) that tiles
 
   const collection = wrapper.querySelector('[data-infinite-grid-collection]');
@@ -341,7 +347,8 @@ function initInfiniteCardsGrid() {
   const timers = {};
   const size = {};
   const pos = {};
-  const api = {centerCard: null, cardElements: () => cardElements, items: () => Array.from(sourceList.children)};
+  const parallax = {current: 0, target: 0};   // 0 = off (intro), 1 = full
+  const api ={centerCard: null, cardElements: () => cardElements, items: () => Array.from(sourceList.children)};
 
   const setStatus = (status) => wrapper.setAttribute('data-infinite-grid-status', status);
   const wrapValue = (value, s) => ((value % s) + s) % s;
@@ -396,6 +403,8 @@ function initInfiniteCardsGrid() {
         cards.push({
           baseX: column * size.itemW,
           baseY: row * size.itemH,
+          img: item.querySelector('.infinite-grid__card-img'),
+          last: '',
           xSetter: gsap.quickSetter(item, 'x', 'px'),
           ySetter: gsap.quickSetter(item, 'y', 'px')
         });
@@ -433,9 +442,29 @@ function initInfiniteCardsGrid() {
     const offsetX = size.itemW * gridOverscan;
     const offsetY = size.itemH * gridOverscan;
 
-    cards.forEach(({baseX, baseY, xSetter, ySetter}) => {
-      xSetter(wrapValue(baseX + pos.x + offsetX, size.totalW) - offsetX);
-      ySetter(wrapValue(baseY + pos.y + offsetY, size.totalH) - offsetY);
+    parallax.current += (parallax.target - parallax.current) * parallaxEase;
+    if (Math.abs(parallax.target - parallax.current) < 0.001) parallax.current = parallax.target;
+    const p = parallax.current;
+    const halfW = wrapper.clientWidth * 0.5;
+    const halfH = wrapper.clientHeight * 0.5;
+    const zoom = (1 + parallaxZoom * p).toFixed(4);
+
+    cards.forEach((card) => {
+      const x = wrapValue(card.baseX + pos.x + offsetX, size.totalW) - offsetX;
+      const y = wrapValue(card.baseY + pos.y + offsetY, size.totalH) - offsetY;
+      card.xSetter(x);
+      card.ySetter(y);
+
+      if (!card.img) return;
+      // -1…1 from the screen centre; the image shifts the opposite way, so it lags the card
+      const nx = gsap.utils.clamp(-1, 1, (x + size.itemW * 0.5 - halfW) / halfW);
+      const ny = gsap.utils.clamp(-1, 1, (y + size.itemH * 0.5 - halfH) / halfH);
+      const translate = `${(-nx * parallaxShift * p).toFixed(2)}% ${(-ny * parallaxShift * p).toFixed(2)}%`;
+      const key = translate + zoom;
+      if (key === card.last) return;   // nothing changed: skip the style write
+      card.last = key;
+      card.img.style.translate = translate;
+      card.img.style.scale = zoom;
     });
   }
 
@@ -452,8 +481,11 @@ function initInfiniteCardsGrid() {
       timers.scroll = setTimeout(() => setStatus('idle'), 200);
     }
 
-    pos.targetX += isWheel ? -deltaX : deltaX;
-    pos.targetY += isWheel ? -deltaY : deltaY;
+    const moveX = isWheel ? -deltaX : deltaX;
+    const moveY = isWheel ? -deltaY : deltaY;
+
+    pos.targetX += moveX;
+    pos.targetY += moveY + moveX * xToYInfluence;
   }
 
   window.addEventListener('resize', () => {
@@ -469,7 +501,11 @@ function initInfiniteCardsGrid() {
 
   buildGrid();
 
-  api.unlock = () => { locked = false; setStatus('idle'); };
+  api.unlock = () => {
+    locked = false;
+    setStatus('idle');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) parallax.target = 1;
+  };
   api.isLocked = () => locked;
   return api;
 }
